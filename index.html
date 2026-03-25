@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO & Meta Tags -->
+  <meta name="description" content="Aplikasi Kalkulasi Estimasi Biaya Pengantaran Jenazah terintegrasi untuk wilayah Jawa Timur milik RSPAL dr. Ramelan Surabaya.">
+  <meta name="author" content="RSPAL dr. Ramelan Surabaya">
+  <meta name="keywords" content="estimasi pengantaran jenazah, RSPAL dr. Ramelan, ambulans jenazah surabaya, tarif jenazah rsal">
+  
+  <!-- Open Graph / Facebook / WhatsApp / Telegram -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Estimasi Biaya Pengantaran Jenazah | RSPAL dr. Ramelan">
+  <meta property="og:description" content="Cek estimasi biaya pengantaran jenazah ke seluruh wilayah kabupaten/kota di Jawa Timur secara instan.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/username/repo/main/preview.jpg"> <!-- Ganti placeholder URL image ini nanti -->
+  <meta property="og:url" content="https://username.github.io/repo/"> <!-- Ganti placeholder URL Github Pages Anda -->
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Estimasi Biaya Pengantaran Jenazah | RSPAL dr. Ramelan">
+  <meta name="twitter:description" content="Cek estimasi biaya pengantaran jenazah ke seluruh wilayah kabupaten/kota di Jawa Timur secara instan.">
+
+  <title>Estimasi Biaya Pengantaran Jenazah | RSPAL dr. Ramelan</title>
+  
+  <!-- Favicon Emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  
+  <!-- Font DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Choices.js untuk searchable dropdown (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+
+  <!-- Data & Scripts -->
+  <script src="data_jenazah.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+  <script>
+    // Load tema sebelum body render agar tidak flash
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo">
+      🏥 RSPAL dr. Ramelan
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Dark Mode">
+      <span id="themeIcon">☀️</span>
+    </button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <div class="page-title">
+      <h1>Estimasi Biaya Pengantaran Jenazah</h1>
+      <p>Pilih rute tujuan untuk melihat kalkulasi estimasi biaya pengantaran.</p>
+    </div>
+
+    <!-- PENCARIAN TERAKHIR -->
+    <div id="recentSearches" class="recent-container" style="display:none;"></div>
+
+    <div class="card" id="mainCard">
+      <div class="step-indicator" id="stepIndicator">Langkah 1 → 2 → 3</div>
+      
+      <!-- Alert if data is empty -->
+      <div class="alert-box" id="emptyAlert">
+        Data untuk wilayah ini sedang dalam proses pengisian. Silakan hubungi kami untuk informasi lebih lanjut.
+      </div>
+
+      <!-- FORMS -->
+      <div class="form-group">
+        <label for="kotaSelect">1. Pilih Kota / Kabupaten Tujuan</label>
+        <select id="kotaSelect" class="custom-select">
+          <option value="">-- Pilih Kota/Kabupaten --</option>
+        </select>
+        <p class="helper-text">Pilih kabupaten atau kota tujuan pengantaran jenazah</p>
+      </div>
+
+      <div class="form-group" id="kecamatanGroup" style="display: none;">
+        <label for="kecamatanSelect">2. Pilih Kecamatan</label>
+        <select id="kecamatanSelect" class="custom-select">
+          <option value="">-- Pilih Kecamatan --</option>
+        </select>
+        <p class="helper-text">Pilih kecamatan yang menjadi tujuan akhir</p>
+      </div>
+
+      <div class="form-group" id="desaGroup" style="display: none;">
+        <label for="desaSelect">3. Pilih Desa / Kelurahan</label>
+        <select id="desaSelect" class="custom-select">
+          <option value="">-- Pilih Desa --</option>
+        </select>
+        <p class="helper-text">Pilih desa atau kelurahan jika diketahui</p>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="result-container" id="resultContainer">
+        
+        <div class="print-timestamp" id="printTimestamp"></div>
+
+        <div class="result-box">
+          <div class="result-row">
+            <span>Tujuan</span>
+            <strong id="resTujuan" style="text-align: right; max-width: 60%;">Nama Kota → Kecamatan</strong>
+          </div>
+          <div class="result-row">
+            <span>Jarak</span>
+            <strong id="resJarak">—</strong>
+          </div>
+          <div class="result-row" id="rowWaktu">
+            <span>Estimasi Waktu Tempuh</span>
+            <strong id="resWaktu">—</strong>
+          </div>
+          
+          <div class="divider"></div>
+          
+          <div class="result-row">
+            <span>Biaya Dasar</span>
+            <strong id="resBiayaDasar">Rp 0</strong>
+          </div>
+          <div class="result-row" id="rowTambahanDesa" style="display: none;">
+            <span>Tambahan Desa (15%)</span>
+            <strong id="resTambahanDesa">Rp 0</strong>
+          </div>
+          <div class="result-row">
+            <span>Biaya Tol</span>
+            <strong id="resTol">Tidak lewat tol</strong>
+          </div>
+          
+          <div class="divider" style="border-style: solid;"></div>
+          
+          <div class="total-row">
+            <span class="total-label">TOTAL ESTIMASI</span>
+            <span class="total-value" id="resTotal">Rp 0</span>
+          </div>
+        </div>
+
+        <p class="disclaimer">
+          * Estimasi bersifat sementara dan dapat berubah sesuai kondisi aktual. Hubungi RSPAL dr. Ramelan Surabaya untuk konfirmasi.
+        </p>
+
+        <div class="contact-box" id="contactBox">
+          <strong>📞 Konfirmasi &amp; Pemesanan:</strong><br>
+          <span class="contact-info-pending">
+            ☎️ Nomor akan segera ditampilkan
+          </span>
+          <p style="font-size:13px; margin-top:6px; color: var(--text-secondary);">
+            Silakan hubungi langsung RSPAL dr. Ramelan Surabaya
+            untuk informasi pengantaran jenazah.
+          </p>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="btn-group">
+          <button class="btn btn-maps" id="btnMaps">
+            🗺️ Lihat Rute di Maps
+          </button>
+          <button class="btn btn-secondary" id="btnReset">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Ulangi Pilihan
+          </button>
+          <button class="btn btn-primary" id="btnCetak">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Cetak Estimasi
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    © 2025 RSPAL dr. Ramelan Surabaya · Aplikasi Estimasi Pengantaran Jenazah
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
