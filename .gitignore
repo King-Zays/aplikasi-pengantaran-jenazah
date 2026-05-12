@@ -1,0 +1,50 @@
+# ========================================
+# 🔒 Environment & Secrets
+# ========================================
+.env
+.env.local
+.env.development
+.env.production
+.env*.local
+*.key
+*.pem
+
+# ========================================
+# 📦 Dependencies
+# ========================================
+node_modules/
+bower_components/
+vendor/
+
+# ========================================
+# 🔧 IDE & Editor
+# ========================================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ========================================
+# 💻 OS Generated Files
+# ========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ========================================
+# 📋 Logs & Debug
+# ========================================
+*.log
+npm-debug.log*
+
+# ========================================
+# 🏗️ Build Output
+# ========================================
+dist/
+build/
+.cache/
+.tmp/
